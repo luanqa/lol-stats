@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import './Dashboard.css'; // CSS separado para estilização
+import "./Dashboard.css";
 
 export default function Dashboard({ player }) {
   const [summoner, setSummoner] = useState(null);
@@ -9,27 +9,24 @@ export default function Dashboard({ player }) {
 
   useEffect(() => {
     async function fetchData() {
+      if (!player?.gameName || !player?.tagLine) return;
+
       try {
         setLoading(true);
 
-        // Buscar puuid
+        // 1️⃣ Buscar dados do summoner pelo Riot ID
         const summonerResponse = await axios.get(
           `http://localhost:5000/summoner/${player.gameName}/${player.tagLine}`
         );
 
-        const puuid = summonerResponse.data.puuid;
+        setSummoner(summonerResponse.data);
 
-        // Buscar dados do Summoner
-        const summonerData = await axios.get(
-          `http://localhost:5000/lol/summoner/${puuid}`
+        // 2️⃣ Buscar rank
+        const rankResponse = await axios.get(
+          `http://localhost:5000/lol/rank/${summonerResponse.data.id}`
         );
-        setSummoner(summonerData.data);
 
-        // Buscar rank
-        const rankData = await axios.get(
-          `http://localhost:5000/lol/rank/${summonerData.data.id}`
-        );
-        setRank(rankData.data);
+        setRank(rankResponse.data);
 
         setLoading(false);
       } catch (error) {
@@ -48,7 +45,7 @@ export default function Dashboard({ player }) {
     <div className="dashboard">
       <div className="profile-card">
         <img
-          src={`http://ddragon.leagueoflegends.com/cdn/13.16.1/img/profileicon/${summoner.profileIconId}.png`}
+          src={`https://ddragon.leagueoflegends.com/cdn/14.3.1/img/profileicon/${summoner.profileIconId}.png`}
           alt="Profile Icon"
           className="profile-icon"
         />
