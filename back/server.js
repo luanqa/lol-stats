@@ -11,6 +11,7 @@ app.use(express.json());
 
 const RIOT_API_KEY = process.env.RIOT_API_KEY;
 
+
 // Teste de servidor
 app.get("/", (req, res) => {
   res.json({ message: "Servidor funcionando 🚀" });
@@ -25,48 +26,56 @@ app.get("/summoner/:gameName/:tagLine", async (req, res) => {
   const { gameName, tagLine } = req.params;
 
   try {
-    // 1️⃣ Buscar account pelo Riot ID
+    // 1️⃣ Buscar account (pega puuid)
     const accountResponse = await axios.get(
-      `https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(
-        gameName
-      )}/${encodeURIComponent(tagLine)}`,
+      `https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,
       {
-        headers: { "X-Riot-Token": RIOT_API_KEY },
+        headers: { "X-Riot-Token": process.env.RIOT_API_KEY },
       }
     );
 
     const puuid = accountResponse.data.puuid;
+    console.log("Account response:", accountResponse.data);
+    
 
-    // 2️⃣ Buscar dados do summoner pelo puuid
+    // 2️⃣ Buscar summoner completo pelo puuid
     const summonerResponse = await axios.get(
       `https://br1.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/${puuid}`,
       {
-        headers: { "X-Riot-Token": RIOT_API_KEY },
+        headers: { "X-Riot-Token": process.env.RIOT_API_KEY },
       }
     );
 
-    res.json(summonerResponse.data);
-  } catch (error) {
-    console.log("Erro ao buscar jogador:");
-    console.log(error.response?.data || error.message);
+    console.log("Summoner response:", summonerResponse.data);
 
+    res.json({
+              ...summonerResponse.data,
+              gameName: accountResponse.data.gameName,
+              tagLine: accountResponse.data.tagLine
+            });
+
+    //res.json(summonerResponse.data, summonerResponse.data, gameName: accountResponse.data.gameName,tagLine: accountResponse.data.tagLine);
+
+  } catch (error) {
+    console.log("ERRO:", error.response?.data || error.message);
     res.status(error.response?.status || 500).json({
       error: "Erro ao buscar jogador",
     });
   }
 });
 
+
 /**
  * Buscar rank pelo summonerId
  */
-app.get("/lol/rank/:summonerId", async (req, res) => {
-  const { summonerId } = req.params;
+app.get("/lol/rank/:puuid", async (req, res) => {
+  const { puuid } = req.params;
 
   try {
     const response = await axios.get(
-      `https://br1.api.riotgames.com/lol/league/v4/entries/by-summoner/${summonerId}`,
+      `https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${puuid}`,
       {
-        headers: { "X-Riot-Token": RIOT_API_KEY },
+        headers: { "X-Riot-Token": process.env.RIOT_API_KEY },
       }
     );
 

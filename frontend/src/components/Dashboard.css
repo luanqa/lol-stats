@@ -24,22 +24,42 @@
 
 .rank-cards {
   display: flex;
-  flex-wrap: wrap;
   gap: 20px;
   justify-content: center;
+  margin-top: 20px;
 }
 
 .rank-card {
-  background-color: #3e3e5e;
-  padding: 15px 25px;
-  border-radius: 10px;
+  background: #1e1e2f;
+  padding: 20px;
+  border-radius: 12px;
+  width: 220px;
   text-align: center;
-  width: 200px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  color: white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.rank-card h2 {
+  margin-bottom: 10px;
 }
 
 .loading {
   color: #fff;
   font-size: 18px;
   margin-top: 50px;
+}
+
+.summoner-name {
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #4da6ff, #8f5cff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tag-line {
+  font-size: 18px;
+  font-weight: 500;
+  color: #aaa;
+  margin-left: 8px;
 }

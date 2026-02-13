@@ -23,7 +23,7 @@ export default function Dashboard({ player }) {
 
         // 2️⃣ Buscar rank
         const rankResponse = await axios.get(
-          `http://localhost:5000/lol/rank/${summonerResponse.data.id}`
+          `http://localhost:5000/lol/rank/${summonerResponse.data.puuid}`
         );
 
         setRank(rankResponse.data);
@@ -49,24 +49,45 @@ export default function Dashboard({ player }) {
           alt="Profile Icon"
           className="profile-icon"
         />
-        <h1>{summoner.name}</h1>
+        <h1 className="summoner-name">
+          {summoner.gameName}
+          <span className="tag-line">#{summoner.tagLine}</span>
+        </h1>
         <p>Nível: {summoner.summonerLevel}</p>
       </div>
 
       <div className="rank-cards">
-        {rank && rank.length > 0 ? (
-          rank.map((r) => (
-            <div key={r.queueType} className="rank-card">
-              <h2>{r.queueType.replace("_", " ")}</h2>
-              <p>
-                {r.tier} {r.rank} - {r.leaguePoints} LP
-              </p>
-            </div>
-          ))
-        ) : (
-          <p>Sem rank disponível</p>
-        )}
-      </div>
+  {(() => {
+    const solo = rank?.find(r => r.queueType === "RANKED_SOLO_5x5");
+    const flex = rank?.find(r => r.queueType === "RANKED_FLEX_SR");
+
+    return (
+      <>
+        <div className="rank-card">
+          <h2>Ranked Solo/Duo</h2>
+          {solo ? (
+            <p>
+              {solo.tier} {solo.rank} - {solo.leaguePoints} LP
+            </p>
+          ) : (
+            <p>Unranked</p>
+          )}
+        </div>
+
+        <div className="rank-card">
+          <h2>Ranked Flex</h2>
+          {flex ? (
+            <p>
+              {flex.tier} {flex.rank} - {flex.leaguePoints} LP
+            </p>
+          ) : (
+            <p>Unranked</p>
+          )}
+        </div>
+      </>
+    );
+  })()}
+</div>
     </div>
   );
 }
